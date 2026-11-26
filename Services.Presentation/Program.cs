@@ -1,6 +1,8 @@
 using InnoClinic.Profiles.Api.Extensions;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Services.Application.Commands;
+using Services.Infrastructure.Data;
 using Services.Infrastructure.Extensions;
 using Services.Presentation.Extensions;
 
@@ -20,6 +22,12 @@ builder.Services.AddKeycloakAuth(builder.Configuration);
 builder.Services.AddSwaggerWithAuth(builder.Configuration);
 
 var app = builder.Build();
+
+if (app.Configuration.GetValue<bool>("Database:ApplyMigrations"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<ServicesDbContext>().Database.MigrateAsync();
+}
 
 app.ConfigureMiddlewarePipeline();
 
